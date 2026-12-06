@@ -43,3 +43,8 @@ next-env.d.ts
 
 # shared diagram files
 /.data
+
+# cloudflare
+/.open-next
+/.wrangler
+.dev.vars

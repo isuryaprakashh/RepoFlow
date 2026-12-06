@@ -48,3 +48,17 @@ docs/design-system.md  tokens, components and the design audit
 ```powershell
 npm test
 ```
+
+## Deploy on Cloudflare
+
+Runs as a Cloudflare Worker (OpenNext adapter). Shared diagrams and the plan cache are stored in an R2 bucket.
+
+```bash
+npx wrangler login
+npx wrangler r2 bucket create repoflow-data
+npx wrangler secret put GEMINI_API_KEY      # optional: GITHUB_TOKEN too
+npm run deploy
+```
+
+The site is set up for `repoflow.suryaprakash.me` (see `routes` in `wrangler.jsonc`); change it there and in `.env.production` for another domain.
+Local preview: copy `.dev.vars.example` to `.dev.vars`, then `npm run preview`. On Windows, WSL is recommended.

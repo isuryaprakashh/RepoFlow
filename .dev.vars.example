@@ -1,0 +1,2 @@
+# Local `npm run preview` reads secrets from .dev.vars (copy this file to .dev.vars)
+GEMINI_API_KEY=

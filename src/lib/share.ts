@@ -2,15 +2,13 @@
  * Hosted diagram links. The browser sends the finished animated SVG; we store it under a
  * content hash and serve it back at /d/<id>.svg so it can sit in a README as an image.
  *
- * Storage is the local disk (SHARE_DIR, default ./.data/diagrams). That is durable on a VPS / Docker
- * volume but NOT on serverless hosts (Vercel, Netlify): swap `put` / `get` for Blob/S3 there.
+ * Storage: the R2 bucket on Cloudflare, otherwise the local disk (SHARE_DIR, default ./.data/diagrams); see store.ts.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readText, writeText } from "./store";
 
 export const MAX_SVG_BYTES = 800_000;
-const dir = () => path.resolve(process.env.SHARE_DIR || ".data/diagrams");
+const dir = () => process.env.SHARE_DIR || ".data/diagrams";
 
 /** SVG served from our own origin must not be able to run script. Reject anything suspicious. */
 export function checkSvg(svg: string): string | null {
@@ -23,16 +21,11 @@ export function checkSvg(svg: string): string | null {
 
 export async function put(svg: string): Promise<string> {
   const id = createHash("sha256").update(svg).digest("hex").slice(0, 20);
-  await mkdir(dir(), { recursive: true });
-  await writeFile(path.join(dir(), `${id}.svg`), svg, "utf8");
+  await writeText(dir(), `${id}.svg`, svg, "image/svg+xml");
   return id;
 }
 
 export async function get(id: string): Promise<string | null> {
   if (!/^[a-f0-9]{20}$/.test(id)) return null;
-  try {
-    return await readFile(path.join(dir(), `${id}.svg`), "utf8");
-  } catch {
-    return null;
-  }
+  return readText(dir(), `${id}.svg`);
 }

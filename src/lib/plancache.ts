@@ -3,13 +3,11 @@
  * focus words, and our own prompt/file-picking logic (PLAN_CACHE_VERSION). So the same repo at the same
  * commit never needs the AI twice. Only PUBLIC repos are stored, and never a "redraw with changes" answer.
  *
- * Storage: memory in front, local disk behind (PLAN_CACHE_DIR, default ./.data/plans). Disk survives restarts
- * on a VPS / Docker volume but NOT on serverless hosts; swap `readDisk` / `writeDisk` for Redis or a blob
- * store there (the key and value are already plain strings / JSON).
+ * Storage: memory in front, then the R2 bucket on Cloudflare or local disk elsewhere (PLAN_CACHE_DIR, default
+ * ./.data/plans); see store.ts.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readText, writeText } from "./store";
 import type { Plan, RepoMeta } from "./types";
 
 /** Bump whenever the AI prompt, the schema, the chain's quality bar or the file-picking logic changes. */
@@ -24,7 +22,7 @@ export interface CachedPlan {
 }
 
 const memory = new Map<string, CachedPlan>();
-const dir = () => path.resolve(process.env.PLAN_CACHE_DIR || ".data/plans");
+const dir = () => process.env.PLAN_CACHE_DIR || ".data/plans";
 
 export function planKey(owner: string, repo: string, treeSha: string, focusWords: string[]): string {
   const raw = [PLAN_CACHE_VERSION, owner.toLowerCase(), repo.toLowerCase(), treeSha, focusWords.join(",")].join("|");
@@ -36,7 +34,8 @@ export async function getCachedPlan(key: string): Promise<CachedPlan | null> {
   const m = fresh(memory.get(key) ?? null);
   if (m) return m;
   try {
-    const c = fresh(JSON.parse(await readFile(path.join(dir(), `${key}.json`), "utf8")) as CachedPlan);
+    const raw = await readText(dir(), `${key}.json`);
+    const c = raw ? fresh(JSON.parse(raw) as CachedPlan) : null;
     if (c) memory.set(key, c);
     return c;
   } catch {
@@ -49,9 +48,8 @@ export async function putCachedPlan(key: string, value: Omit<CachedPlan, "savedA
   memory.set(key, full);
   if (memory.size > 200) memory.delete(memory.keys().next().value as string);
   try {
-    await mkdir(dir(), { recursive: true });
-    await writeFile(path.join(dir(), `${key}.json`), JSON.stringify(full), "utf8");
+    await writeText(dir(), `${key}.json`, JSON.stringify(full), "application/json");
   } catch {
-    /* read-only filesystem (serverless): the in-memory copy still helps this instance */
+    /* storage unavailable: the in-memory copy still helps this instance */
   }
 }
