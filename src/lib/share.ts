@@ -2,7 +2,7 @@
  * Hosted diagram links. The browser sends the finished animated SVG; we store it under a
  * content hash and serve it back at /d/<id>.svg so it can sit in a README as an image.
  *
- * Storage: the R2 bucket on Cloudflare, otherwise the local disk (SHARE_DIR, default ./.data/diagrams); see store.ts.
+ * Storage: Workers KV on Cloudflare, otherwise the local disk (SHARE_DIR, default ./.data/diagrams); see store.ts.
  */
 import { createHash } from "node:crypto";
 import { readText, writeText } from "./store";
@@ -21,7 +21,7 @@ export function checkSvg(svg: string): string | null {
 
 export async function put(svg: string): Promise<string> {
   const id = createHash("sha256").update(svg).digest("hex").slice(0, 20);
-  await writeText(dir(), `${id}.svg`, svg, "image/svg+xml");
+  await writeText(dir(), `${id}.svg`, svg);
   return id;
 }
 

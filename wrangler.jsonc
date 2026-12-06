@@ -8,5 +8,5 @@
   "routes": [{ "pattern": "repoflow.suryaprakash.me", "custom_domain": true }],
   "vars": { "NEXT_PUBLIC_SITE_URL": "https://repoflow.suryaprakash.me" },
   "observability": { "enabled": true },
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "repoflow-data" }]
+  "kv_namespaces": [{ "binding": "KV", "id": "acbdb8443cba49679bbb9e054b9337e8" }]
 }

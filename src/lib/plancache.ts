@@ -3,7 +3,7 @@
  * focus words, and our own prompt/file-picking logic (PLAN_CACHE_VERSION). So the same repo at the same
  * commit never needs the AI twice. Only PUBLIC repos are stored, and never a "redraw with changes" answer.
  *
- * Storage: memory in front, then the R2 bucket on Cloudflare or local disk elsewhere (PLAN_CACHE_DIR, default
+ * Storage: memory in front, then Workers KV on Cloudflare or local disk elsewhere (PLAN_CACHE_DIR, default
  * ./.data/plans); see store.ts.
  */
 import { createHash } from "node:crypto";
@@ -48,7 +48,7 @@ export async function putCachedPlan(key: string, value: Omit<CachedPlan, "savedA
   memory.set(key, full);
   if (memory.size > 200) memory.delete(memory.keys().next().value as string);
   try {
-    await writeText(dir(), `${key}.json`, JSON.stringify(full), "application/json");
+    await writeText(dir(), `${key}.json`, JSON.stringify(full));
   } catch {
     /* storage unavailable: the in-memory copy still helps this instance */
   }

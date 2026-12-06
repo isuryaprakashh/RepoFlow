@@ -51,11 +51,10 @@ npm test
 
 ## Deploy on Cloudflare
 
-Runs as a Cloudflare Worker (OpenNext adapter). Shared diagrams and the plan cache are stored in an R2 bucket.
+Runs as a Cloudflare Worker (OpenNext adapter). Shared diagrams and the plan cache are stored in Workers KV.
 
 ```bash
 npx wrangler login
-npx wrangler r2 bucket create repoflow-data
 npx wrangler secret put GEMINI_API_KEY      # optional: GITHUB_TOKEN too
 npm run deploy
 ```
