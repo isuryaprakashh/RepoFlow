@@ -2,6 +2,8 @@
 
 Paste a GitHub repo, get a hand-drawn data-flow diagram you can edit in the browser (or download as `.excalidraw`, PNG, SVG).
 
+Try it live: [RepoFlow](https://repoflow.suryaprakash.me)
+
 Flow: read repo (GitHub API) -> Gemini drafts the plan (components / steps / boundaries), trying a chain of models until one gives a good answer -> a deterministic layout engine draws it and runs the checks. An optional "focus" question and a "redraw with changes" box steer it.
 
 ## Run
