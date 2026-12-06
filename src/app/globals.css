@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #fcfaf5;
+  --ink: #24334c;
+  --line: #e4ddc9;
+  --muted: #687079;
+  --accent-soft: #fbeae2; /* light peach fill for main buttons */
+  --accent: #b8452f; /* terracotta: warm secondary-button colour that sits well on the cream paper */
+  --hand: "Excalifont", "Virgil", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-hand: var(--hand);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.hand {
+  font-family: var(--hand);
+}
+
+/* Visible keyboard focus on every interactive element (mouse clicks don't trigger it).
+   Elements marked data-own-focus draw their focus state on a parent instead (the search pill). */
+:focus-visible:not([data-own-focus]) {
+  outline: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  outline-offset: 2px;
+}
